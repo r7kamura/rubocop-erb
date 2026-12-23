@@ -1,0 +1,29 @@
+name: release-request
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Next version (e.g. 1.2.3).
+        required: true
+        type: string
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.3
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "$VERSION" > VERSION
+          bundle lock
+      - uses: r7kamura/release-request@v1
+        with:
+          version: ${{ inputs.version }}
