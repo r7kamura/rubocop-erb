@@ -15,8 +15,8 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: ruby/setup-ruby@v1.336.0
         with:
           ruby-version: 3.3
       - env:
@@ -24,6 +24,6 @@ jobs:
         run: |
           echo "$VERSION" > VERSION
           bundle lock
-      - uses: r7kamura/release-request@v1
+      - uses: r7kamura/release-request@v1.0.0
         with:
           version: ${{ inputs.version }}
