@@ -25,6 +25,108 @@ RSpec.describe RuboCop::Erb::Corrector do
     Parser::Source::Range.new(erb_source.buffer, line.begin_pos, line.begin_pos + 9)
   end
 
+  describe '#empty?' do
+    def replace(
+      text,
+      replacement,
+      corrector = self.corrector
+    )
+      start = source.index(text)
+      corrector.replace(Parser::Source::Range.new(erb_source.buffer, start, start + text.length), replacement)
+    end
+
+    context 'when removing an escape would close the tag early' do
+      let(:source) { '<%= "%\>" %>' }
+
+      it 'reports the offense as uncorrectable even without autocorrection' do
+        cop = RuboCop::Cop::Style::RedundantStringEscape.new
+        offenses = RuboCop::Cop::Commissioner.new([cop]).investigate(erb_source).offenses
+
+        expect(offenses.size).to eq(1)
+        expect(offenses.first).not_to be_correctable
+      end
+    end
+
+    context 'when adding indentation before an opening delimiter' do
+      let(:source) { '<%= foo %>' }
+
+      it 'keeps the whitespace outside the tag' do
+        replace('', '  ')
+        expect(corrector).not_to be_empty
+      end
+    end
+
+    context 'when changing an opening delimiter' do
+      let(:source) { '<% -foo %>' }
+
+      it 'rejects a change from <% to <%-' do
+        replace(' -', '-')
+        expect(corrector).to be_empty
+      end
+    end
+
+    context 'when changing a closing delimiter' do
+      let(:source) { '<% foo %>' }
+
+      it 'rejects a change from %> to -%>' do
+        replace('foo ', 'foo-')
+        expect(corrector).to be_empty
+      end
+    end
+
+    context 'with multiple edits in one tag' do
+      let(:source) { '<%= "%xy>" %>' }
+
+      it 'rejects edits that jointly create a delimiter' do
+        replace('x', '')
+        replace('y', '')
+        expect(corrector).to be_empty
+      end
+
+      it 'checks edits merged from separate offenses of one cop' do
+        other = RuboCop::Cop::Corrector.new(cop)
+        replace('x', '')
+        replace('y', '', other)
+        combined = RuboCop::Cop::Corrector.new(erb_source)
+        combined.merge!(corrector)
+        combined.merge!(other)
+        expect(combined).to be_empty
+      end
+
+      it 'checks edits combined from different cops' do
+        other = RuboCop::Cop::Corrector.new(cop)
+        replace('x', '')
+        replace('y', '', other)
+        expect(corrector).not_to be_empty
+        expect(other).not_to be_empty
+
+        combined = RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
+        combined.import!(corrector)
+        combined.import!(other)
+        expect(combined).to be_empty
+      end
+    end
+
+    context 'with safe edits in multiple tags' do
+      let(:source) { 'Café<%= "é" %><%= foo -%>' }
+
+      it 'accepts multibyte text and Symbol replacements' do
+        replace('"é"', '"café"')
+        replace('foo', :bar)
+        expect(corrector).not_to be_empty
+      end
+    end
+
+    context 'with a tag split across Herb nodes' do
+      let(:source) { "<% case\nwhen foo %>x<% end %>" }
+
+      it 'accepts a safe replacement' do
+        replace('foo', 'bar')
+        expect(corrector).not_to be_empty
+      end
+    end
+  end
+
   describe '#whitespace_indent_adjustment (reshaping a correction that crosses into a tag)' do
     subject(:adjustment) { corrector.send(:whitespace_indent_adjustment, range, attributes) }
 
