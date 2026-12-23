@@ -27,6 +27,15 @@ RSpec.describe RuboCop::Erb::ERBSource do
     it 'returns character ranges of tags after multi-byte Ruby code' do
       expect(erb_source.erb_node_offsets.map(&:first)).to eq([0...15, 15...(source.length)])
     end
+
+    context 'with `case` and `when` in one tag' do
+      let(:source) { "<% case\n   when foo %>\n<% end %>" }
+
+      it 'covers the whole tag' do
+        ranges = erb_source.erb_node_offsets.map(&:first)
+        expect(ranges.flat_map(&:to_a)).to eq([*0...source.index("\n<% end"), *source.index('<% end')...source.length])
+      end
+    end
   end
 
   describe '#range_within_ruby_content?' do
