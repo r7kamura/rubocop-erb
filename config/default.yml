@@ -19,6 +19,10 @@ Layout/BlockAlignment:
   Exclude:
     - '**/*.erb'
 
+Layout/CaseIndentation:
+  Exclude:
+    - '**/*.erb'
+
 Layout/ClosingParenthesisIndentation:
   Exclude:
     - '**/*.erb'
@@ -150,6 +154,10 @@ Layout/ParameterAlignment:
   Exclude:
     - '**/*.erb'
 
+Layout/RescueEnsureAlignment:
+  Exclude:
+    - '**/*.erb'
+
 Layout/SpaceBeforeSemicolon:
   Exclude:
     - '**/*.erb'
@@ -175,12 +183,24 @@ Lint/EmptyConditionalBody:
   Exclude:
     - '**/*.erb'
 
+Lint/EmptyEnsure:
+  Exclude:
+    - '**/*.erb'
+
 # Non-Ruby content gives false positives for this cop.
 Lint/EmptyFile:
   Exclude:
     - '**/*.erb'
 
+Lint/EmptyInPattern:
+  Exclude:
+    - '**/*.erb'
+
 Lint/EmptyWhen:
+  Exclude:
+    - '**/*.erb'
+
+Lint/SuppressedException:
   Exclude:
     - '**/*.erb'
 
@@ -236,6 +256,10 @@ Style/NestedTernaryOperator:
     - '**/*.erb'
 
 Style/Next:
+  Exclude:
+    - '**/*.erb'
+
+Style/OneLineConditional:
   Exclude:
     - '**/*.erb'
 
