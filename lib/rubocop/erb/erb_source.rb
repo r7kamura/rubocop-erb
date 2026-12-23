@@ -134,13 +134,18 @@ module RuboCop
           super()
         end
 
+        # Herb splits a tag like `<% case … when … %>` into several nodes, each of
+        # which lacks the opening or closing delimiter, or even all tokens.
         def visit_erb_node(node)
-          @offsets << [
-            Range.new(@source.byte_to_char_offset(node.tag_opening.range.from),
-                      @source.byte_to_char_offset(node.tag_closing.range.to),
-                      true),
-            node
-          ]
+          tokens = [node.tag_opening, node.content, node.tag_closing].compact
+          if tokens.any?
+            @offsets << [
+              Range.new(@source.byte_to_char_offset(tokens.first.range.from),
+                        @source.byte_to_char_offset(tokens.last.range.to),
+                        true),
+              node
+            ]
+          end
           super
         end
       end
