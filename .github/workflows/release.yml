@@ -4,8 +4,21 @@ on:
   push:
     branches:
       - main
+    paths:
+      - VERSION
 
 jobs:
   release:
-    uses: r7kamura/workflows/.github/workflows/gem-release.yml@main
     if: github.repository_owner == 'r7kamura'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: r7kamura/version-release@v0.2.0
+      - uses: ruby/setup-ruby@v1.336.0
+        with:
+          bundler-cache: true
+          ruby-version: ruby
+      - uses: rubygems/release-gem@v1.5.0

@@ -2,6 +2,6 @@
 
 module RuboCop
   module Erb
-    VERSION = '0.8.2'
+    VERSION = File.read(File.expand_path('../../../VERSION', __dir__)).strip.freeze
   end
 end
