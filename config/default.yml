@@ -194,6 +194,12 @@ Rails/Presence:
   Exclude:
     - '**/*.erb'
 
+# The HTML between ERB tags is dropped, so a block written across ERB tags
+# looks like a plain Ruby block, and autocorrect rewrites its delimiters.
+Style/BlockDelimiters:
+  Exclude:
+    - '**/*.erb'
+
 Style/EmptyElse:
   Exclude:
     - '**/*.erb'
@@ -248,6 +254,13 @@ Style/SafeNavigation:
     - '**/*.erb'
 
 Style/Semicolon:
+  Exclude:
+    - '**/*.erb'
+
+# The HTML between ERB tags is dropped, so a block written across ERB tags on
+# one line looks like a single-line block, and autocorrect inserts line breaks
+# into the ERB tags.
+Style/SingleLineDoEndBlock:
   Exclude:
     - '**/*.erb'
 
