@@ -19,6 +19,10 @@ Layout/BlockAlignment:
   Exclude:
     - '**/*.erb'
 
+Layout/CaseIndentation:
+  Exclude:
+    - '**/*.erb'
+
 Layout/ClosingParenthesisIndentation:
   Exclude:
     - '**/*.erb'
@@ -150,6 +154,10 @@ Layout/ParameterAlignment:
   Exclude:
     - '**/*.erb'
 
+Layout/RescueEnsureAlignment:
+  Exclude:
+    - '**/*.erb'
+
 Layout/SpaceBeforeSemicolon:
   Exclude:
     - '**/*.erb'
@@ -175,12 +183,24 @@ Lint/EmptyConditionalBody:
   Exclude:
     - '**/*.erb'
 
+Lint/EmptyEnsure:
+  Exclude:
+    - '**/*.erb'
+
 # Non-Ruby content gives false positives for this cop.
 Lint/EmptyFile:
   Exclude:
     - '**/*.erb'
 
+Lint/EmptyInPattern:
+  Exclude:
+    - '**/*.erb'
+
 Lint/EmptyWhen:
+  Exclude:
+    - '**/*.erb'
+
+Lint/SuppressedException:
   Exclude:
     - '**/*.erb'
 
@@ -191,6 +211,14 @@ Lint/Void:
 # The HTML between ERB tags is dropped, so an `if` around an output tag
 # looks like `if a.present?; a; end`.
 Rails/Presence:
+  Exclude:
+    - '**/*.erb'
+
+Style/BlockDelimiters:
+  Exclude:
+    - '**/*.erb'
+
+Style/CombinableLoops:
   Exclude:
     - '**/*.erb'
 
@@ -231,6 +259,10 @@ Style/Next:
   Exclude:
     - '**/*.erb'
 
+Style/OneLineConditional:
+  Exclude:
+    - '**/*.erb'
+
 Style/ParallelAssignment:
   Exclude:
     - '**/*.erb'
@@ -248,6 +280,10 @@ Style/SafeNavigation:
     - '**/*.erb'
 
 Style/Semicolon:
+  Exclude:
+    - '**/*.erb'
+
+Style/SingleLineDoEndBlock:
   Exclude:
     - '**/*.erb'
 
