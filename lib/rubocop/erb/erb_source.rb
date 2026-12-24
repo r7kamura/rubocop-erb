@@ -81,6 +81,24 @@ module RuboCop
         Parser::Source::Range.new(buffer, byte_to_char_offset(range.from), byte_to_char_offset(range.to))
       end
 
+      # Replay ordered replacements in reverse so offsets stay relative to the
+      # original tag. Indentation changes outside tags need no delimiter check.
+      def preserves_delimiters?(replacements)
+        groups = replacements.group_by do |range, _|
+          tag = erb_tags.bsearch { |_, closing| closing.end_pos > range.begin_pos }
+          tag if tag && tag.first.end_pos <= range.begin_pos
+        end
+        groups.all? do |tag, edits|
+          if tag
+            preserves_tag?(*tag, edits)
+          else
+            edits.all? do |range, text|
+              template_source[range.begin_pos...range.end_pos].strip.empty? && text.to_s.strip.empty?
+            end
+          end
+        end
+      end
+
       # @return [Boolean] whether the buffer range lies entirely within the Ruby
       #   content (between the delimiters) of a single ERB tag
       def range_within_ruby_content?(
@@ -111,6 +129,20 @@ module RuboCop
 
       private
 
+      def delimiters(text)
+        Herb.lex(text).value.select { |token| %w[TOKEN_ERB_START TOKEN_ERB_END].include?(token.type) }
+      end
+
+      # A single tag can span several Herb AST nodes. Index its lexical
+      # boundaries once, in the character coordinates used by RuboCop.
+      def erb_tags
+        @erb_tags ||= delimiters(template_source).each_cons(2).filter_map do |opening, closing|
+          next unless opening.type == 'TOKEN_ERB_START' && closing.type == 'TOKEN_ERB_END'
+
+          [herb_range_to_parser_range(opening.range), herb_range_to_parser_range(closing.range)]
+        end
+      end
+
       # Herb AST nodes have no byte range of their own, so derive one from the
       # tokens of an ERB node when possible.
       #
@@ -121,6 +153,25 @@ module RuboCop
         return unless node.tag_opening && node.tag_closing
 
         Herb::Range.new(node.tag_opening.range.from, node.tag_closing.range.to)
+      end
+
+      def preserves_tag?(
+        opening,
+        closing,
+        edits
+      )
+        start = opening.begin_pos
+        tag = template_source[start...closing.end_pos]
+        edits.reverse_each do |range, replacement|
+          tag[(range.begin_pos - start)...(range.end_pos - start)] = replacement.to_s
+        end
+
+        tokens = delimiters(tag)
+        tokens.size == 2 &&
+          tokens.first.type == 'TOKEN_ERB_START' && tokens.first.range.from.zero? &&
+          tokens.first.value == template_source[start...opening.end_pos] &&
+          tokens.last.type == 'TOKEN_ERB_END' && tokens.last.range.to == tag.bytesize &&
+          tokens.last.value == template_source[closing.begin_pos...closing.end_pos]
       end
 
       # Collects the buffer range of every ERB tag, paired with its node.

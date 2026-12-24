@@ -6,6 +6,8 @@ module RuboCop
       def initialize(source)
         @processed_source = source.processed_source if source.respond_to?(:processed_source)
         @discard_non_ruby_corrections = @processed_source.is_a?(ERBSource)
+        @erb_source = source if source.is_a?(ERBSource)
+        @erb_source = @processed_source if @discard_non_ruby_corrections
         super
       end
 
@@ -38,6 +40,18 @@ module RuboCop
       def empty?
         return true if @intersects_non_ruby
 
+        return super unless @erb_source
+
+        super || !@erb_source.preserves_delimiters?(as_replacements)
+      end
+
+      # RuboCop imports each cop's edits into a corrector for the original
+      # template. Individually safe edits may form a delimiter together.
+      def import!(
+        other,
+        offset: 0
+      )
+        @erb_source ||= other.erb_source if offset.zero? && other.is_a?(Corrector)
         super
       end
 
@@ -47,6 +61,10 @@ module RuboCop
         flag_non_ruby_intersection(range)
         range
       end
+
+      protected
+
+      attr_reader :erb_source
 
       private
 
