@@ -168,16 +168,22 @@ RSpec.describe RuboCop::Erb::Corrector do
 
     context 'when cops delete overlapping ranges at both ends of an expression' do
       let(:source) do
-        '<%= ( b && c ) %>'
+        <<~ERB
+          <%= ( b && c ) %>
+        ERB
       end
 
       it 'keeps the expression' do
-        expect(rewritten).to eq('<%= b && c %>')
+        expect(rewritten).to eq(<<~ERB)
+          <%= b && c %>
+        ERB
       end
 
       it 'keeps the expression in the reverse order' do
         cop_classes.reverse!
-        expect(rewritten).to eq('<%= b && c %>')
+        expect(rewritten).to eq(<<~ERB)
+          <%= b && c %>
+        ERB
       end
     end
 
@@ -199,7 +205,9 @@ RSpec.describe RuboCop::Erb::Corrector do
 
     context 'when an edit conflicts with an already imported one' do
       let(:source) do
-        '<%= foo + bar %>'
+        <<~ERB
+          <%= foo + bar %>
+        ERB
       end
 
       def edit(edits)
@@ -212,7 +220,9 @@ RSpec.describe RuboCop::Erb::Corrector do
       it 'imports none of the edits' do
         combined.import!(edit('bar' => 'baz'))
         expect { combined.import!(edit('bar' => 'quux', 'foo' => 'qux')) }.to raise_error(Parser::ClobberingError)
-        expect(combined.rewrite).to eq('<%= foo + baz %>')
+        expect(combined.rewrite).to eq(<<~ERB)
+          <%= foo + baz %>
+        ERB
       end
     end
   end
