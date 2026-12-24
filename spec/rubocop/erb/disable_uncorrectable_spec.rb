@@ -15,6 +15,12 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     ).first[:processed_source]
   end
 
+  let(:rewritten) do
+    corrector = RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
+    report.correctors.compact.each { |other| corrector.import!(other) }
+    corrector.rewrite
+  end
+
   context 'with an uncorrectable offense in a single-line tag' do
     let(:cop_class) do
       RuboCop::Cop::Style::UnlessElse
@@ -36,7 +42,7 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
 
     it 'reports the offense without inserting a comment' do
       expect(report.offenses.map(&:status)).to eq([:unsupported])
-      expect(report.correctors.compact.reject(&:empty?)).to be_empty
+      expect(rewritten).to eq(source)
     end
   end
 
@@ -57,6 +63,7 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
 
     it 'reports both of them as uncorrected' do
       expect(report.offenses.map(&:status)).to eq(%i[unsupported unsupported])
+      expect(rewritten).to eq(source)
     end
   end
 
@@ -79,7 +86,11 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
 
     it 'inserts a comment' do
       expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
-      expect(report.correctors.first.rewrite).to include("end # rubocop:todo Naming/MethodName\n")
+      expect(rewritten).to eq(<<~ERB)
+        <%
+          def fooBar; end # rubocop:todo Naming/MethodName
+        %>
+      ERB
     end
   end
 
@@ -100,7 +111,9 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
 
     it 'still corrects the offense' do
       expect(report.offenses.map(&:status)).to eq([:corrected])
-      expect(report.correctors.first.rewrite).to include("'a'")
+      expect(rewritten).to eq(<<~ERB)
+        <%= 'a' %>
+      ERB
     end
   end
 
@@ -121,7 +134,9 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
 
     it 'inserts a comment' do
       expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
-      expect(report.correctors.first.rewrite).to include('# rubocop:todo Naming/MethodName')
+      expect(rewritten).to eq(<<~RUBY)
+        def fooBar; end # rubocop:todo Naming/MethodName
+      RUBY
     end
   end
 end
