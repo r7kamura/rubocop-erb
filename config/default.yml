@@ -251,14 +251,12 @@ Style/IfWithSemicolon:
   Exclude:
     - '**/*.erb'
 
-# Autocorrect turns an inline ternary into a multi-line `if` that is left
-# unindented, because the indentation cops are disabled for ERB files.
+# Following this cop makes templates harder to read.
 Style/MultilineTernaryOperator:
   Exclude:
     - '**/*.erb'
 
-# Autocorrect turns an inline ternary into a multi-line `if` that is left
-# unindented, because the indentation cops are disabled for ERB files.
+# Following this cop makes templates harder to read.
 Style/NestedTernaryOperator:
   Exclude:
     - '**/*.erb'
@@ -275,7 +273,7 @@ Style/RedundantCondition:
   Exclude:
     - '**/*.erb'
 
-# Autocorrect expands an inline `rescue` into a multi-line `begin` in the ERB tag.
+# Following this cop makes templates harder to read.
 Style/RescueModifier:
   Exclude:
     - '**/*.erb'
