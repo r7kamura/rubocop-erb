@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'delegate'
+
 module RuboCop
   module Erb
     class ERBSource < ProcessedSource
@@ -13,6 +15,12 @@ module RuboCop
         @template_source = template_source.gsub("\r\n", "\n")
 
         super(...)
+
+        @comments = (comments + erb_comment_directives).sort_by { |comment| comment.source_range.begin_pos }
+      end
+
+      def comment_config
+        @comment_config ||= CommentConfig.new(DirectiveSource.new(self))
       end
 
       # Replay ordered replacements in reverse so offsets stay relative to the
@@ -46,6 +54,21 @@ module RuboCop
         Herb.lex(text).value.select { |token| %w[TOKEN_ERB_START TOKEN_ERB_END].include?(token.type) }
       end
 
+      def erb_comment?(opening)
+        template_source[opening.end_pos - 1] == '#'
+      end
+
+      def erb_comment_directives
+        return [] unless template_source.include?('rubocop:')
+
+        erb_tag_pairs.filter_map do |opening, closing|
+          next unless erb_comment?(opening)
+
+          range = ERBCommentRange.new(buffer, opening.end_pos - 1, closing.begin_pos, template_source)
+          Parser::Source::Comment.new(range) if range.source.match?(/\A#\s*rubocop:/)
+        end
+      end
+
       # @return [Array(Parser::Source::Range, Parser::Source::Range), nil] the opening
       #   and closing delimiters of the tag whose Ruby content starts at or before the position
       def erb_tag_at(position)
@@ -54,12 +77,16 @@ module RuboCop
       end
 
       # Index the boundaries of tags once, in the character coordinates used by RuboCop.
-      def erb_tags
-        @erb_tags ||= delimiters(template_source).each_cons(2).filter_map do |opening, closing|
+      def erb_tag_pairs
+        @erb_tag_pairs ||= delimiters(template_source).each_cons(2).filter_map do |opening, closing|
           next unless opening.type == 'TOKEN_ERB_START' && closing.type == 'TOKEN_ERB_END'
 
           [token_range(opening), token_range(closing)]
         end
+      end
+
+      def erb_tags
+        @erb_tags ||= erb_tag_pairs.reject { |opening, _| erb_comment?(opening) }
       end
 
       def preserves_tag?(
@@ -88,6 +115,28 @@ module RuboCop
         end
         Parser::Source::Range.new(buffer, begin_pos, end_pos)
       end
+
+      class ERBCommentRange < Parser::Source::Range
+        attr_reader :source
+
+        def initialize(
+          buffer,
+          begin_pos,
+          end_pos,
+          template_source
+        )
+          @source = template_source[begin_pos...end_pos]
+          super(buffer, begin_pos, end_pos)
+        end
+      end
+      private_constant :ERBCommentRange
+
+      class DirectiveSource < SimpleDelegator
+        def raw_source
+          template_source
+        end
+      end
+      private_constant :DirectiveSource
     end
   end
 end

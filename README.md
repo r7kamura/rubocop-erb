@@ -44,6 +44,32 @@ app/views/posts/index.html.erb:2:43: C: [Correctable] Style/StringLiterals: Pref
 1 file inspected, 2 offenses detected, 2 offenses autocorrectable
 ```
 
+### Disabling cops
+
+Write RuboCop directives in ERB comments (`<%# ... %>`).
+
+At the end of a line:
+
+```erb
+<%= link_to "Home", root_path %> <%# rubocop:disable Style/StringLiterals %>
+```
+
+For the next statement (RuboCop 1.90 or later):
+
+```erb
+<%# rubocop:disable-next Style/StringLiterals %>
+<%= link_to "Home", root_path %>
+```
+
+For a range of lines:
+
+```erb
+<%# rubocop:disable Style/StringLiterals %>
+<%= link_to "Home", root_path %>
+<%= link_to "About", about_path %>
+<%# rubocop:enable Style/StringLiterals %>
+```
+
 ## Related projects
 
 - [rubocop-haml](https://github.com/r7kamura/rubocop-haml)
