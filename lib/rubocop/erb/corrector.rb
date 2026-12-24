@@ -70,7 +70,6 @@ module RuboCop
       end
 
       def to_range(node_or_range)
-        node_or_range = @processed_source.to_range(node_or_range) if @processed_source.is_a?(ERBSource)
         range = super
         flag_non_ruby_intersection(range)
         range
