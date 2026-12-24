@@ -50,8 +50,9 @@ module RuboCop
       #
       # Parser's `import!` wraps the edits in one action spanning all of them.
       # When another cop's deletion crosses the edge of that span, the whole span
-      # is deleted, including the code between the edits. Replay the edits one by
-      # one instead, which is possible because both sources share positions.
+      # is deleted, including the code between the edits. Both sources share
+      # positions, so copy the edits to the template and use `merge!` instead,
+      # as RuboCop does for Ruby files.
       def import!(
         other,
         offset: 0
@@ -59,14 +60,7 @@ module RuboCop
         return super unless offset.zero? && other.is_a?(Corrector) && other.erb_source
 
         @erb_source ||= other.erb_source
-        return self if other.empty?
-
-        transaction do
-          other.as_nested_actions.each do |type, range, *contents|
-            range = ::Parser::Source::Range.new(source_buffer, range.begin_pos, range.end_pos)
-            type == :wrap ? wrap(range, *contents) : replace(range, *contents)
-          end
-        end
+        other.empty? ? self : merge!(other.copy_to(source_buffer))
       end
 
       def to_range(node_or_range)
@@ -79,6 +73,13 @@ module RuboCop
       protected
 
       attr_reader :erb_source
+
+      def copy_to(buffer)
+        as_nested_actions.each_with_object(self.class.new(buffer)) do |(type, range, *contents), copy|
+          range = ::Parser::Source::Range.new(buffer, range.begin_pos, range.end_pos)
+          type == :wrap ? copy.wrap(range, *contents) : copy.replace(range, *contents)
+        end
+      end
 
       private
 
