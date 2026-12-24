@@ -9,7 +9,7 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     cop_class.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true, disable_uncorrectable: true)
   end
 
-  let(:erb_source) do
+  let(:processed_source) do
     RuboCop::Erb::RubyExtractor.call(
       RuboCop::ProcessedSource.new(source_before, 3.1, 'dummy.html.erb')
     ).first[:processed_source]
@@ -24,10 +24,6 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
   context 'with an uncorrectable offense in a single-line tag' do
     let(:cop_class) do
       RuboCop::Cop::Style::UnlessElse
-    end
-
-    let(:processed_source) do
-      erb_source
     end
 
     let(:source_before) do
@@ -55,10 +51,6 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       RuboCop::Cop::Naming::MethodName
     end
 
-    let(:processed_source) do
-      erb_source
-    end
-
     let(:source_before) do
       <<~ERB
         <% def fooBar; end; def barBaz; end %>
@@ -78,10 +70,6 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
   context 'with an uncorrectable offense on a line that ends inside a tag' do
     let(:cop_class) do
       RuboCop::Cop::Naming::MethodName
-    end
-
-    let(:processed_source) do
-      erb_source
     end
 
     let(:source_before) do
@@ -111,10 +99,6 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       RuboCop::Cop::Style::StringLiterals
     end
 
-    let(:processed_source) do
-      erb_source
-    end
-
     let(:source_before) do
       <<~ERB
         <%= "a" %>
@@ -133,7 +117,7 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
   end
 
-  context 'with an uncorrectable offense in Ruby' do
+  context 'with an uncorrectable offense in a Ruby file' do
     let(:cop_class) do
       RuboCop::Cop::Naming::MethodName
     end
