@@ -208,6 +208,11 @@ Lint/Void:
   Exclude:
     - '**/*.erb'
 
+# Blocks tend to be long in template languages.
+Metrics/BlockLength:
+  Exclude:
+    - '**/*.erb'
+
 Naming/FileName:
   Exclude:
     - '**/*.erb'
