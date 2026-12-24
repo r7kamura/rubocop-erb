@@ -23,6 +23,8 @@ module RuboCop
       # @return [Array<RuboCop::ProcessedSource>, nil]
       def call
         return unless supported_file_path_pattern?
+        # Let RuboCop report the invalid byte sequence, as it does for Ruby files.
+        return unless template_source.valid_encoding?
 
         new_processed_source = ERBSource.new(template_source,
                                              extracted_ruby,
