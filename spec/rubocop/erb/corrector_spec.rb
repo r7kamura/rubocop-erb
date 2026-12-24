@@ -145,6 +145,102 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
   end
 
+  describe '#import!' do
+    subject(:rewritten) do
+      correctors.each { |other| combined.import!(other) }
+      combined.rewrite
+    end
+
+    let(:source) do
+      source_before
+    end
+
+    let(:combined) do
+      RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
+    end
+
+    let(:correctors) do
+      cop_classes.map do |cop_class|
+        cop = cop_class.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)
+        RuboCop::Cop::Commissioner.new([cop]).investigate(erb_source).correctors.first
+      end
+    end
+
+    let(:cop_classes) do
+      [RuboCop::Cop::Layout::SpaceInsideParens, RuboCop::Cop::Style::RedundantParentheses]
+    end
+
+    context 'when cops delete overlapping ranges at both ends of an expression' do
+      let(:source_before) do
+        <<~ERB
+          <%= ( b && c ) %>
+        ERB
+      end
+
+      let(:source_after) do
+        <<~ERB
+          <%= b && c %>
+        ERB
+      end
+
+      it 'keeps the expression' do
+        expect(rewritten).to eq(source_after)
+      end
+
+      it 'keeps the expression in the reverse order' do
+        cop_classes.reverse!
+        expect(rewritten).to eq(source_after)
+      end
+    end
+
+    context 'when the expression is assigned to a variable' do
+      let(:source_before) do
+        <<~ERB
+          <% a = ( b && c ) %>
+          <%= a %>
+        ERB
+      end
+
+      let(:source_after) do
+        <<~ERB
+          <% a = b && c %>
+          <%= a %>
+        ERB
+      end
+
+      it 'keeps the right-hand side' do
+        expect(rewritten).to eq(source_after)
+      end
+    end
+
+    context 'when an edit conflicts with an already imported one' do
+      let(:source_before) do
+        <<~ERB
+          <%= foo + bar %>
+        ERB
+      end
+
+      let(:source_after) do
+        <<~ERB
+          <%= foo + baz %>
+        ERB
+      end
+
+      def edit(edits)
+        edits.each_with_object(RuboCop::Cop::Corrector.new(cop)) do |(text, replacement), corrector|
+          start = source.index(text)
+          corrector.replace(Parser::Source::Range.new(erb_source.buffer, start, start + text.length), replacement)
+        end
+      end
+
+      it 'imports none of the edits' do
+        combined.import!(edit('bar' => 'baz'))
+        expect { combined.import!(edit('bar' => 'quux', 'foo' => 'qux')) }.to raise_error(Parser::ClobberingError)
+        expect(combined.rewrite).to eq(source_after)
+      end
+    end
+  end
+
   describe '#whitespace_indent_adjustment (reshaping a correction that crosses into a tag)' do
     subject(:adjustment) do
       corrector.send(:whitespace_indent_adjustment, range, attributes)
