@@ -183,11 +183,17 @@ RSpec.describe RuboCop::Erb::Corrector do
 
     context 'when the expression is assigned to a variable' do
       let(:source) do
-        "<% a = ( b && c ) %>\n<%= a %>\n"
+        <<~ERB
+          <% a = ( b && c ) %>
+          <%= a %>
+        ERB
       end
 
       it 'keeps the right-hand side' do
-        expect(rewritten).to eq("<% a = b && c %>\n<%= a %>\n")
+        expect(rewritten).to eq(<<~ERB)
+          <% a = b && c %>
+          <%= a %>
+        ERB
       end
     end
 
