@@ -47,12 +47,26 @@ module RuboCop
 
       # RuboCop imports each cop's edits into a corrector for the original
       # template. Individually safe edits may form a delimiter together.
+      #
+      # Parser's `import!` wraps the edits in one action spanning all of them.
+      # When another cop's deletion crosses the edge of that span, the whole span
+      # is deleted, including the code between the edits. Replay the edits one by
+      # one instead, which is possible because both sources share positions.
       def import!(
         other,
         offset: 0
       )
-        @erb_source ||= other.erb_source if offset.zero? && other.is_a?(Corrector)
-        super
+        return super unless offset.zero? && other.is_a?(Corrector) && other.erb_source
+
+        @erb_source ||= other.erb_source
+        return self if other.empty?
+
+        transaction do
+          other.as_nested_actions.each do |type, range, *contents|
+            range = ::Parser::Source::Range.new(source_buffer, range.begin_pos, range.end_pos)
+            type == :wrap ? wrap(range, *contents) : replace(range, *contents)
+          end
+        end
       end
 
       def to_range(node_or_range)

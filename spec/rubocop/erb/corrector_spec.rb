@@ -145,6 +145,72 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
   end
 
+  describe '#import!' do
+    subject(:rewritten) do
+      correctors.each { |other| combined.import!(other) }
+      combined.rewrite
+    end
+
+    let(:combined) do
+      RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
+    end
+
+    let(:correctors) do
+      cop_classes.map do |cop_class|
+        cop = cop_class.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)
+        RuboCop::Cop::Commissioner.new([cop]).investigate(erb_source).correctors.first
+      end
+    end
+
+    let(:cop_classes) do
+      [RuboCop::Cop::Layout::SpaceInsideParens, RuboCop::Cop::Style::RedundantParentheses]
+    end
+
+    context 'when cops delete overlapping ranges at both ends of an expression' do
+      let(:source) do
+        '<%= ( b && c ) %>'
+      end
+
+      it 'keeps the expression' do
+        expect(rewritten).to eq('<%= b && c %>')
+      end
+
+      it 'keeps the expression in the reverse order' do
+        cop_classes.reverse!
+        expect(rewritten).to eq('<%= b && c %>')
+      end
+    end
+
+    context 'when the expression is assigned to a variable' do
+      let(:source) do
+        "<% a = ( b && c ) %>\n<%= a %>\n"
+      end
+
+      it 'keeps the right-hand side' do
+        expect(rewritten).to eq("<% a = b && c %>\n<%= a %>\n")
+      end
+    end
+
+    context 'when an edit conflicts with an already imported one' do
+      let(:source) do
+        '<%= foo + bar %>'
+      end
+
+      def edit(edits)
+        edits.each_with_object(RuboCop::Cop::Corrector.new(cop)) do |(text, replacement), corrector|
+          start = source.index(text)
+          corrector.replace(Parser::Source::Range.new(erb_source.buffer, start, start + text.length), replacement)
+        end
+      end
+
+      it 'imports none of the edits' do
+        combined.import!(edit('bar' => 'baz'))
+        expect { combined.import!(edit('bar' => 'quux', 'foo' => 'qux')) }.to raise_error(Parser::ClobberingError)
+        expect(combined.rewrite).to eq('<%= foo + baz %>')
+      end
+    end
+  end
+
   describe '#whitespace_indent_adjustment (reshaping a correction that crosses into a tag)' do
     subject(:adjustment) do
       corrector.send(:whitespace_indent_adjustment, range, attributes)
