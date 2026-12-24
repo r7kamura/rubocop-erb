@@ -11,12 +11,12 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
 
   let(:erb_source) do
     RuboCop::Erb::RubyExtractor.call(
-      RuboCop::ProcessedSource.new(source, 3.1, 'dummy.html.erb')
+      RuboCop::ProcessedSource.new(source_before, 3.1, 'dummy.html.erb')
     ).first[:processed_source]
   end
 
   let(:rewritten) do
-    corrector = RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
+    corrector = RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source_before, 3.1))
     report.correctors.compact.each { |other| corrector.import!(other) }
     corrector.rewrite
   end
@@ -30,7 +30,7 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       erb_source
     end
 
-    let(:source) do
+    let(:source_before) do
       <<~ERB
         <% unless b %>
         1
@@ -40,9 +40,13 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       ERB
     end
 
+    let(:source_after) do
+      source_before
+    end
+
     it 'reports the offense without inserting a comment' do
       expect(report.offenses.map(&:status)).to eq([:unsupported])
-      expect(rewritten).to eq(source)
+      expect(rewritten).to eq(source_after)
     end
   end
 
@@ -55,15 +59,19 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       erb_source
     end
 
-    let(:source) do
+    let(:source_before) do
       <<~ERB
         <% def fooBar; end; def barBaz; end %>
       ERB
     end
 
+    let(:source_after) do
+      source_before
+    end
+
     it 'reports both of them as uncorrected' do
       expect(report.offenses.map(&:status)).to eq(%i[unsupported unsupported])
-      expect(rewritten).to eq(source)
+      expect(rewritten).to eq(source_after)
     end
   end
 
@@ -76,7 +84,7 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       erb_source
     end
 
-    let(:source) do
+    let(:source_before) do
       <<~ERB
         <%
           def fooBar; end
@@ -84,13 +92,17 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       ERB
     end
 
-    it 'inserts a comment' do
-      expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
-      expect(rewritten).to eq(<<~ERB)
+    let(:source_after) do
+      <<~ERB
         <%
           def fooBar; end # rubocop:todo Naming/MethodName
         %>
       ERB
+    end
+
+    it 'inserts a comment' do
+      expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
+      expect(rewritten).to eq(source_after)
     end
   end
 
@@ -103,17 +115,21 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
       erb_source
     end
 
-    let(:source) do
+    let(:source_before) do
       <<~ERB
         <%= "a" %>
       ERB
     end
 
-    it 'still corrects the offense' do
-      expect(report.offenses.map(&:status)).to eq([:corrected])
-      expect(rewritten).to eq(<<~ERB)
+    let(:source_after) do
+      <<~ERB
         <%= 'a' %>
       ERB
+    end
+
+    it 'still corrects the offense' do
+      expect(report.offenses.map(&:status)).to eq([:corrected])
+      expect(rewritten).to eq(source_after)
     end
   end
 
@@ -123,20 +139,24 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
 
     let(:processed_source) do
-      RuboCop::ProcessedSource.new(source, 3.1, 'dummy.rb')
+      RuboCop::ProcessedSource.new(source_before, 3.1, 'dummy.rb')
     end
 
-    let(:source) do
+    let(:source_before) do
       <<~RUBY
         def fooBar; end
       RUBY
     end
 
-    it 'inserts a comment' do
-      expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
-      expect(rewritten).to eq(<<~RUBY)
+    let(:source_after) do
+      <<~RUBY
         def fooBar; end # rubocop:todo Naming/MethodName
       RUBY
+    end
+
+    it 'inserts a comment' do
+      expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
+      expect(rewritten).to eq(source_after)
     end
   end
 end
