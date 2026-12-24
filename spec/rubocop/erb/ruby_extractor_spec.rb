@@ -6,7 +6,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
       described_class.call(processed_source).first[:processed_source]
     end
 
-    let(:transformed_source) { subject.buffer.source }
+    let(:transformed_source) do
+      subject.buffer.source
+    end
 
     let(:parser_engine) do
       env_value = ENV.fetch('PARSER_ENGINE', nil)
@@ -35,7 +37,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
     end
 
     context 'with simple source' do
-      let(:source)  { '' }
+      let(:source) do
+        ''
+      end
 
       it 'passes on the parser_engine' do
         next 'Running without passing a parser engine' unless parser_engine
@@ -45,7 +49,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
     end
 
     context 'with multiple inline tags' do
-      let(:source) { '<% if true %><%= b %><% end %>' }
+      let(:source) do
+        '<% if true %><%= b %><% end %>'
+      end
 
       it 'inserts semicolons between the expressions' do
         expect(transformed_source).to eql '   if true  ;    b  ;   end  ;'
@@ -54,7 +60,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
     end
 
     context 'with a comment tag' do
-      let(:source) { '<%# a %>' }
+      let(:source) do
+        '<%# a %>'
+      end
 
       it 'ignores comments' do
         expect(transformed_source).to eql '        '
@@ -63,7 +71,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
     end
 
     context 'with an escape tag' do
-      let(:source) { '<%% a %%>' }
+      let(:source) do
+        '<%% a %%>'
+      end
 
       it 'ignores escapes' do
         expect(transformed_source).to eql '       ; '
@@ -96,7 +106,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
     end
 
     context 'with a multi-byte character in non-Ruby content' do
-      let(:source) { '<div>🎉</div><%= foo %>' }
+      let(:source) do
+        '<div>🎉</div><%= foo %>'
+      end
 
       it 'collapses the blanked multi-byte run so following positions stay aligned' do
         expect(transformed_source).to eql "#{' ' * 16}foo  ;"
@@ -106,7 +118,9 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
     end
 
     context 'with a syntax error' do
-      let(:source) { '<% x ' }
+      let(:source) do
+        '<% x '
+      end
 
       it 'does not raise an error' do
         expect { subject }.not_to raise_error

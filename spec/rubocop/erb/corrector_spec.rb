@@ -9,14 +9,18 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
   end
 
-  let(:corrector) { RuboCop::Cop::Corrector.new(cop) }
+  let(:corrector) do
+    RuboCop::Cop::Corrector.new(cop)
+  end
 
   let(:erb_source) do
     processed_source = RuboCop::ProcessedSource.new(source, 3.1, 'dummy.html.erb')
     RuboCop::Erb::RubyExtractor.call(processed_source).first[:processed_source]
   end
 
-  let(:source) { "<% case x %>\n      <% when 1 %>\n<% end %>\n" }
+  let(:source) do
+    "<% case x %>\n      <% when 1 %>\n<% end %>\n"
+  end
 
   # The whitespace + opening tag (`<% `) on line 2, from line start through the
   # `when` keyword -- the range Layout/CaseIndentation hands the corrector.
@@ -36,7 +40,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'when removing an escape would close the tag early' do
-      let(:source) { '<%= "%\>" %>' }
+      let(:source) do
+        '<%= "%\>" %>'
+      end
 
       it 'reports the offense as uncorrectable even without autocorrection' do
         cop = RuboCop::Cop::Style::RedundantStringEscape.new
@@ -48,7 +54,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'when adding indentation before an opening delimiter' do
-      let(:source) { '<%= foo %>' }
+      let(:source) do
+        '<%= foo %>'
+      end
 
       it 'keeps the whitespace outside the tag' do
         replace('', '  ')
@@ -57,7 +65,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'when changing an opening delimiter' do
-      let(:source) { '<% -foo %>' }
+      let(:source) do
+        '<% -foo %>'
+      end
 
       it 'rejects a change from <% to <%-' do
         replace(' -', '-')
@@ -66,7 +76,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'when changing a closing delimiter' do
-      let(:source) { '<% foo %>' }
+      let(:source) do
+        '<% foo %>'
+      end
 
       it 'rejects a change from %> to -%>' do
         replace('foo ', 'foo-')
@@ -75,7 +87,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'with multiple edits in one tag' do
-      let(:source) { '<%= "%xy>" %>' }
+      let(:source) do
+        '<%= "%xy>" %>'
+      end
 
       it 'rejects edits that jointly create a delimiter' do
         replace('x', '')
@@ -108,7 +122,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'with safe edits in multiple tags' do
-      let(:source) { 'Café<%= "é" %><%= foo -%>' }
+      let(:source) do
+        'Café<%= "é" %><%= foo -%>'
+      end
 
       it 'accepts multibyte text and Symbol replacements' do
         replace('"é"', '"café"')
@@ -118,7 +134,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'with a tag split across Herb nodes' do
-      let(:source) { "<% case\nwhen foo %>x<% end %>" }
+      let(:source) do
+        "<% case\nwhen foo %>x<% end %>"
+      end
 
       it 'accepts a safe replacement' do
         replace('foo', 'bar')
@@ -128,10 +146,14 @@ RSpec.describe RuboCop::Erb::Corrector do
   end
 
   describe '#whitespace_indent_adjustment (reshaping a correction that crosses into a tag)' do
-    subject(:adjustment) { corrector.send(:whitespace_indent_adjustment, range, attributes) }
+    subject(:adjustment) do
+      corrector.send(:whitespace_indent_adjustment, range, attributes)
+    end
 
     context 'with a whitespace replacement that reaches into the opening tag' do
-      let(:attributes) { { replacement: ' ' * 6 } }
+      let(:attributes) do
+        { replacement: ' ' * 6 }
+      end
 
       it 'shrinks the range to the leading whitespace and preserves the tag' do
         new_range, new_attributes = adjustment
@@ -145,7 +167,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'with a non-whitespace replacement' do
-      let(:attributes) { { replacement: 'x' * 6 } }
+      let(:attributes) do
+        { replacement: 'x' * 6 }
+      end
 
       it 'returns nil so the correction is not treated as a benign re-indent' do
         expect(adjustment).to be_nil
@@ -153,7 +177,9 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'when the attributes hash has none of the expected content keys' do
-      let(:attributes) { {} }
+      let(:attributes) do
+        {}
+      end
 
       it 'fails safe and returns nil rather than assuming whitespace-only' do
         expect(adjustment).to be_nil
