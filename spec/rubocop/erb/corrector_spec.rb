@@ -107,7 +107,7 @@ RSpec.describe RuboCop::Erb::Corrector do
         expect(combined).to be_empty
       end
 
-      it 'checks edits combined from different cops' do
+      it 'skips edits that create a delimiter with those of another cop' do
         other = RuboCop::Cop::Corrector.new(cop)
         replace('x', '')
         replace('y', '', other)

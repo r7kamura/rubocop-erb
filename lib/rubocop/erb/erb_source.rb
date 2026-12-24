@@ -85,7 +85,10 @@ module RuboCop
       # Replay ordered replacements in reverse so offsets stay relative to the
       # original tag. Indentation changes outside tags need no delimiter check.
       def preserves_delimiters?(replacements)
-        groups = replacements.group_by { |range, _| erb_tag_at(range) }
+        groups = replacements.group_by do |range, _|
+          tag = erb_tags.bsearch { |_, closing| closing.end_pos > range.begin_pos }
+          tag if tag && tag.first.end_pos <= range.begin_pos
+        end
         groups.all? do |tag, edits|
           if tag
             preserves_tag?(*tag, edits)
@@ -109,14 +112,6 @@ module RuboCop
         begin_pos >= content_range.begin_pos && end_pos <= content_range.end_pos
       end
 
-      # @param [Array<Parser::Source::Range>] ranges in the order of position
-      # @return [Range] positions of the ranges, extended to cover whole tags
-      def tag_positions(ranges)
-        first = erb_tag_at(ranges.first)&.first || ranges.first
-        last = erb_tag_at(ranges.last)&.last || ranges.last
-        first.begin_pos..last.end_pos
-      end
-
       # Convert various Herb node or range types to a Parser::Source::Range
       # Unrecognized values are passed through
       #
@@ -137,11 +132,6 @@ module RuboCop
 
       def delimiters(text)
         Herb.lex(text).value.select { |token| %w[TOKEN_ERB_START TOKEN_ERB_END].include?(token.type) }
-      end
-
-      def erb_tag_at(range)
-        tag = erb_tags.bsearch { |_, closing| closing.end_pos > range.begin_pos }
-        tag if tag && tag.first.end_pos <= range.begin_pos
       end
 
       # A single tag can span several Herb AST nodes. Index its lexical
