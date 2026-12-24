@@ -1,6 +1,6 @@
 # rubocop-erb
 
-[RuboCop](https://github.com/rubocop/rubocop) plugin for ERB templates.
+A [RuboCop](https://github.com/rubocop/rubocop) plugin for linting and autocorrecting Ruby code embedded in ERB templates.
 
 ## Installation
 
@@ -25,9 +25,15 @@ plugins:
   - rubocop-erb
 ```
 
-Now RuboCop also inspects ERB templates.
+RuboCop now inspects Ruby code embedded in ERB templates. Here is a Rails view in `app/views/posts/index.html.erb`.
 
+```erb
+<% @posts.each do |post| %>
+  <%= link_to post.title, post, :class => "title" %>
+<% end %>
 ```
+
+```console
 $ bundle exec rubocop app/views/posts/index.html.erb
 Inspecting 1 file
 C
@@ -42,6 +48,14 @@ app/views/posts/index.html.erb:2:43: C: [Correctable] Style/StringLiterals: Pref
                                           ^^^^^^^
 
 1 file inspected, 2 offenses detected, 2 offenses autocorrectable
+```
+
+Run `bundle exec rubocop -a app/views/posts/index.html.erb` to correct both offenses.
+
+```erb
+<% @posts.each do |post| %>
+  <%= link_to post.title, post, class: 'title' %>
+<% end %>
 ```
 
 ### Disabling cops
