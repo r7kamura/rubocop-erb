@@ -8,7 +8,7 @@ module RuboCop
     class Plugin < LintRoller::Plugin
       def about
         LintRoller::About.new(
-          description: 'RuboCop plugin for ERB template.',
+          description: 'RuboCop plugin for ERB templates.',
           homepage: 'https://github.com/r7kamura/rubocop-erb',
           name: 'rubocop-erb',
           version: VERSION
