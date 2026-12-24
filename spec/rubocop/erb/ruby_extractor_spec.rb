@@ -139,6 +139,20 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
       end
     end
 
+    context 'with an invalid byte sequence' do
+      subject do
+        described_class.call(processed_source)
+      end
+
+      let(:source) do
+        "<p>\xFF</p><%= foo %>"
+      end
+
+      it 'leaves the file to RuboCop' do
+        expect(subject).to be_nil
+      end
+    end
+
     context 'with a syntax error' do
       let(:source) do
         '<% x '
