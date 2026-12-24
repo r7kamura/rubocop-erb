@@ -251,10 +251,12 @@ Style/IfWithSemicolon:
   Exclude:
     - '**/*.erb'
 
+# Following this cop makes templates harder to read.
 Style/MultilineTernaryOperator:
   Exclude:
     - '**/*.erb'
 
+# Following this cop makes templates harder to read.
 Style/NestedTernaryOperator:
   Exclude:
     - '**/*.erb'
@@ -267,14 +269,11 @@ Style/OneLineConditional:
   Exclude:
     - '**/*.erb'
 
-Style/ParallelAssignment:
-  Exclude:
-    - '**/*.erb'
-
 Style/RedundantCondition:
   Exclude:
     - '**/*.erb'
 
+# Following this cop makes templates harder to read.
 Style/RescueModifier:
   Exclude:
     - '**/*.erb'
@@ -296,18 +295,6 @@ Style/SoleNestedConditional:
     - '**/*.erb'
 
 Style/SymbolProc:
-  Exclude:
-    - '**/*.erb'
-
-Style/TrailingCommaInArguments:
-  Exclude:
-    - '**/*.erb'
-
-Style/TrailingCommaInArrayLiteral:
-  Exclude:
-    - '**/*.erb'
-
-Style/TrailingCommaInHashLiteral:
   Exclude:
     - '**/*.erb'
 
