@@ -25,7 +25,13 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
 
     let(:source) do
-      "<% unless b %>\n1\n<% else %>\n2\n<% end %>\n"
+      <<~ERB
+        <% unless b %>
+        1
+        <% else %>
+        2
+        <% end %>
+      ERB
     end
 
     it 'reports the offense without inserting a comment' do
@@ -44,7 +50,9 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
 
     let(:source) do
-      '<% def fooBar; end; def barBaz; end %>'
+      <<~ERB
+        <% def fooBar; end; def barBaz; end %>
+      ERB
     end
 
     it 'reports both of them as uncorrected' do
@@ -62,7 +70,11 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
 
     let(:source) do
-      "<%\n  def fooBar; end\n%>\n"
+      <<~ERB
+        <%
+          def fooBar; end
+        %>
+      ERB
     end
 
     it 'inserts a comment' do
@@ -81,7 +93,9 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
 
     let(:source) do
-      '<%= "a" %>'
+      <<~ERB
+        <%= "a" %>
+      ERB
     end
 
     it 'still corrects the offense' do
@@ -100,7 +114,9 @@ RSpec.describe RuboCop::Erb::DisableUncorrectable do
     end
 
     let(:source) do
-      "def fooBar; end\n"
+      <<~RUBY
+        def fooBar; end
+      RUBY
     end
 
     it 'inserts a comment' do
