@@ -116,8 +116,8 @@ RSpec.describe RuboCop::Erb::Corrector do
 
         combined = RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
         combined.import!(corrector)
-        combined.import!(other)
-        expect(combined).to be_empty
+        expect { combined.import!(other) }.to raise_error(Parser::ClobberingError)
+        expect(combined.rewrite).to eq('<%= "%y>" %>')
       end
     end
 

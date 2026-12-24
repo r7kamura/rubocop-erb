@@ -45,8 +45,21 @@ module RuboCop
         super || !@erb_source.preserves_delimiters?(as_replacements)
       end
 
+      # Individually safe edits may form a delimiter together. Only the tags that
+      # `other` edits need to be checked.
+      def forms_delimiter_with?(other)
+        return false unless @erb_source
+
+        positions = @erb_source.tag_positions(other.as_replacements.map(&:first))
+        replacements = merge(other).as_replacements.select do |range, _|
+          range.begin_pos >= positions.begin && range.end_pos <= positions.end
+        end
+        !@erb_source.preserves_delimiters?(replacements)
+      end
+
       # RuboCop imports each cop's edits into a corrector for the original
-      # template. Individually safe edits may form a delimiter together.
+      # template. If they form a delimiter with the edits already imported, treat
+      # them as conflicting so that RuboCop skips them and retries in the next pass.
       #
       # Parser's `import!` wraps the edits in one action spanning all of them.
       # When another cop's deletion crosses the edge of that span, the whole span
@@ -60,7 +73,12 @@ module RuboCop
         return super unless offset.zero? && other.is_a?(Corrector) && other.erb_source
 
         @erb_source ||= other.erb_source
-        other.empty? ? self : merge!(other.copy_to(source_buffer))
+        return self if other.empty?
+
+        copy = other.copy_to(source_buffer)
+        raise ::Parser::ClobberingError, 'Corrections form an ERB delimiter together' if forms_delimiter_with?(copy)
+
+        merge!(copy)
       end
 
       def to_range(node_or_range)
