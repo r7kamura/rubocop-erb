@@ -151,6 +151,10 @@ RSpec.describe RuboCop::Erb::Corrector do
       combined.rewrite
     end
 
+    let(:source) do
+      source_before
+    end
+
     let(:combined) do
       RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
     end
@@ -167,46 +171,58 @@ RSpec.describe RuboCop::Erb::Corrector do
     end
 
     context 'when cops delete overlapping ranges at both ends of an expression' do
-      let(:source) do
+      let(:source_before) do
         <<~ERB
           <%= ( b && c ) %>
         ERB
       end
 
-      it 'keeps the expression' do
-        expect(rewritten).to eq(<<~ERB)
+      let(:source_after) do
+        <<~ERB
           <%= b && c %>
         ERB
+      end
+
+      it 'keeps the expression' do
+        expect(rewritten).to eq(source_after)
       end
 
       it 'keeps the expression in the reverse order' do
         cop_classes.reverse!
-        expect(rewritten).to eq(<<~ERB)
-          <%= b && c %>
-        ERB
+        expect(rewritten).to eq(source_after)
       end
     end
 
     context 'when the expression is assigned to a variable' do
-      let(:source) do
+      let(:source_before) do
         <<~ERB
           <% a = ( b && c ) %>
           <%= a %>
         ERB
       end
 
-      it 'keeps the right-hand side' do
-        expect(rewritten).to eq(<<~ERB)
+      let(:source_after) do
+        <<~ERB
           <% a = b && c %>
           <%= a %>
         ERB
       end
+
+      it 'keeps the right-hand side' do
+        expect(rewritten).to eq(source_after)
+      end
     end
 
     context 'when an edit conflicts with an already imported one' do
-      let(:source) do
+      let(:source_before) do
         <<~ERB
           <%= foo + bar %>
+        ERB
+      end
+
+      let(:source_after) do
+        <<~ERB
+          <%= foo + baz %>
         ERB
       end
 
@@ -220,9 +236,7 @@ RSpec.describe RuboCop::Erb::Corrector do
       it 'imports none of the edits' do
         combined.import!(edit('bar' => 'baz'))
         expect { combined.import!(edit('bar' => 'quux', 'foo' => 'qux')) }.to raise_error(Parser::ClobberingError)
-        expect(combined.rewrite).to eq(<<~ERB)
-          <%= foo + baz %>
-        ERB
+        expect(combined.rewrite).to eq(source_after)
       end
     end
   end
