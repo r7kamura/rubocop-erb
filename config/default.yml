@@ -251,10 +251,14 @@ Style/IfWithSemicolon:
   Exclude:
     - '**/*.erb'
 
+# Autocorrect turns an inline ternary into a multi-line `if` that is left
+# unindented, because the indentation cops are disabled for ERB files.
 Style/MultilineTernaryOperator:
   Exclude:
     - '**/*.erb'
 
+# Autocorrect turns an inline ternary into a multi-line `if` that is left
+# unindented, because the indentation cops are disabled for ERB files.
 Style/NestedTernaryOperator:
   Exclude:
     - '**/*.erb'
@@ -267,14 +271,11 @@ Style/OneLineConditional:
   Exclude:
     - '**/*.erb'
 
-Style/ParallelAssignment:
-  Exclude:
-    - '**/*.erb'
-
 Style/RedundantCondition:
   Exclude:
     - '**/*.erb'
 
+# Autocorrect expands an inline `rescue` into a multi-line `begin` in the ERB tag.
 Style/RescueModifier:
   Exclude:
     - '**/*.erb'
@@ -296,18 +297,6 @@ Style/SoleNestedConditional:
     - '**/*.erb'
 
 Style/SymbolProc:
-  Exclude:
-    - '**/*.erb'
-
-Style/TrailingCommaInArguments:
-  Exclude:
-    - '**/*.erb'
-
-Style/TrailingCommaInArrayLiteral:
-  Exclude:
-    - '**/*.erb'
-
-Style/TrailingCommaInHashLiteral:
   Exclude:
     - '**/*.erb'
 
