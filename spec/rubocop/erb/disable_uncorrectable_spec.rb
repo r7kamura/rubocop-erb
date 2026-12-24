@@ -1,0 +1,111 @@
+# frozen_string_literal: true
+
+RSpec.describe RuboCop::Erb::DisableUncorrectable do
+  subject(:report) do
+    RuboCop::Cop::Commissioner.new([cop]).investigate(processed_source)
+  end
+
+  let(:cop) do
+    cop_class.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true, disable_uncorrectable: true)
+  end
+
+  let(:erb_source) do
+    RuboCop::Erb::RubyExtractor.call(
+      RuboCop::ProcessedSource.new(source, 3.1, 'dummy.html.erb')
+    ).first[:processed_source]
+  end
+
+  context 'with an uncorrectable offense in a single-line tag' do
+    let(:cop_class) do
+      RuboCop::Cop::Style::UnlessElse
+    end
+
+    let(:processed_source) do
+      erb_source
+    end
+
+    let(:source) do
+      "<% unless b %>\n1\n<% else %>\n2\n<% end %>\n"
+    end
+
+    it 'reports the offense without inserting a comment' do
+      expect(report.offenses.map(&:status)).to eq([:unsupported])
+      expect(report.correctors.compact.reject(&:empty?)).to be_empty
+    end
+  end
+
+  context 'with two uncorrectable offenses on the same line' do
+    let(:cop_class) do
+      RuboCop::Cop::Naming::MethodName
+    end
+
+    let(:processed_source) do
+      erb_source
+    end
+
+    let(:source) do
+      '<% def fooBar; end; def barBaz; end %>'
+    end
+
+    it 'reports both of them as uncorrected' do
+      expect(report.offenses.map(&:status)).to eq(%i[unsupported unsupported])
+    end
+  end
+
+  context 'with an uncorrectable offense on a line that ends inside a tag' do
+    let(:cop_class) do
+      RuboCop::Cop::Naming::MethodName
+    end
+
+    let(:processed_source) do
+      erb_source
+    end
+
+    let(:source) do
+      "<%\n  def fooBar; end\n%>\n"
+    end
+
+    it 'inserts a comment' do
+      expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
+      expect(report.correctors.first.rewrite).to include("end # rubocop:todo Naming/MethodName\n")
+    end
+  end
+
+  context 'with a correctable offense in ERB' do
+    let(:cop_class) do
+      RuboCop::Cop::Style::StringLiterals
+    end
+
+    let(:processed_source) do
+      erb_source
+    end
+
+    let(:source) do
+      '<%= "a" %>'
+    end
+
+    it 'still corrects the offense' do
+      expect(report.offenses.map(&:status)).to eq([:corrected])
+      expect(report.correctors.first.rewrite).to include("'a'")
+    end
+  end
+
+  context 'with an uncorrectable offense in Ruby' do
+    let(:cop_class) do
+      RuboCop::Cop::Naming::MethodName
+    end
+
+    let(:processed_source) do
+      RuboCop::ProcessedSource.new(source, 3.1, 'dummy.rb')
+    end
+
+    let(:source) do
+      "def fooBar; end\n"
+    end
+
+    it 'inserts a comment' do
+      expect(report.offenses.map(&:status)).to eq([:corrected_with_todo])
+      expect(report.correctors.first.rewrite).to include('# rubocop:todo Naming/MethodName')
+    end
+  end
+end
