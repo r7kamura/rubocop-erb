@@ -36,12 +36,12 @@ C
 
 Offenses:
 
-app/views/posts/index.html.erb:1:4: C: [Correctable] Style/NegatedIf: Favor unless over if for negative conditions.
-<% if !@posts.empty? %> ...
-   ^^^^^^^^^^^^^^^^^^^^
-app/views/posts/index.html.erb:2:23: C: [Correctable] Style/StringLiterals: Prefer single-quoted strings when you don't need string interpolation or special symbols.
-  <%= render partial: "post", collection: @posts %>
-                      ^^^^^^
+app/views/posts/index.html.erb:2:33: C: [Correctable] Style/HashSyntax: Use the new Ruby 1.9 hash syntax.
+  <%= link_to post.title, post, :class => "title" %>
+                                ^^^^^^^^^
+app/views/posts/index.html.erb:2:43: C: [Correctable] Style/StringLiterals: Prefer single-quoted strings when you don't need string interpolation or special symbols.
+  <%= link_to post.title, post, :class => "title" %>
+                                          ^^^^^^^
 
 1 file inspected, 2 offenses detected, 2 offenses autocorrectable
 ```
