@@ -9,8 +9,9 @@ module RuboCop
         template_source,
         ...
       ) # rubocop:disable Layout/SpaceInsideParens
-        @template_source = template_source
-        @herb_parse_result = Herb.parse(template_source)
+        # Parser's buffer converts CRLF to LF, so do the same to share its positions.
+        @template_source = template_source.gsub("\r\n", "\n")
+        @herb_parse_result = Herb.parse(@template_source)
 
         super(...)
       end

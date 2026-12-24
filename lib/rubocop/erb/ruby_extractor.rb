@@ -47,16 +47,19 @@ module RuboCop
       # extracted positions back to the template 1:1, re-collapse those runs so a
       # multi-byte source character stays a single character.
       #
+      # It also blanks the CR of a CRLF inside a comment. Parser's buffer drops the
+      # CR of every CRLF, so restore it or an extra space would be left behind.
+      #
       # @return [String]
       def extracted_ruby
         extracted = Herb.extract_ruby(template_source)
-        return extracted if extracted.length == template_source.length
+        return extracted if extracted.length == template_source.length && !template_source.include?("\r")
 
         realigned = +''
         byte_index = 0
         template_source.each_char do |char|
           size = char.bytesize
-          chunk = extracted.byteslice(byte_index, size)
+          chunk = char == "\r" ? char : extracted.byteslice(byte_index, size)
           realigned << (size == 1 || chunk == char ? chunk : ' ')
           byte_index += size
         end
