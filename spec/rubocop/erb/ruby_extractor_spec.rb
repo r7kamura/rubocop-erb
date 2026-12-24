@@ -117,6 +117,28 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
       end
     end
 
+    context 'with CRLF line breaks in a comment tag' do
+      let(:source) do
+        source_with_lf.gsub("\n", "\r\n")
+      end
+
+      let(:source_with_lf) do
+        <<~ERB
+          <%#
+            a
+          %>
+          <%= foo %>
+        ERB
+      end
+
+      it 'keeps positions aligned with the buffer and line breaks in the raw source' do
+        expect(transformed_source.length).to be source_with_lf.length
+        expect(transformed_source.index('foo')).to be source_with_lf.index('foo')
+        expect(subject.template_source).to eql source_with_lf
+        expect(subject.raw_source.scan("\r\n").length).to be 4
+      end
+    end
+
     context 'with a syntax error' do
       let(:source) do
         '<% x '

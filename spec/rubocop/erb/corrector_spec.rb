@@ -213,6 +213,42 @@ RSpec.describe RuboCop::Erb::Corrector do
       end
     end
 
+    context 'when line breaks are CRLF' do
+      let(:source) do
+        source_before.gsub("\n", "\r\n")
+      end
+
+      let(:source_before) do
+        <<~ERB
+          <ul>
+            <li>1</li>
+            <li>2</li>
+            <li>3</li>
+            <li>4</li>
+            <li>5</li>
+          </ul>
+          <%= ( b && c ) %>
+        ERB
+      end
+
+      let(:source_after) do
+        <<~ERB
+          <ul>
+            <li>1</li>
+            <li>2</li>
+            <li>3</li>
+            <li>4</li>
+            <li>5</li>
+          </ul>
+          <%= b && c %>
+        ERB
+      end
+
+      it 'corrects the same range as with LF' do
+        expect(rewritten).to eq(source_after)
+      end
+    end
+
     context 'when an edit conflicts with an already imported one' do
       let(:source_before) do
         <<~ERB
