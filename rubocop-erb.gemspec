@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.authors = ['Ryo Nakamura']
   spec.email = ['r7kamura@gmail.com']
 
-  spec.summary = 'RuboCop plugin for ERB template.'
+  spec.summary = 'RuboCop plugin for ERB templates.'
   spec.homepage = 'https://github.com/r7kamura/rubocop-erb'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.3'
