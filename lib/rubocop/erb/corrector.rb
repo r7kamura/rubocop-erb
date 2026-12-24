@@ -46,7 +46,8 @@ module RuboCop
       end
 
       # RuboCop imports each cop's edits into a corrector for the original
-      # template. Individually safe edits may form a delimiter together.
+      # template. Individually safe edits may form a delimiter together, so treat
+      # such edits as conflicting to skip only them.
       #
       # Parser's `import!` wraps the edits in one action spanning all of them.
       # When another cop's deletion crosses the edge of that span, the whole span
@@ -60,7 +61,12 @@ module RuboCop
         return super unless offset.zero? && other.is_a?(Corrector) && other.erb_source
 
         @erb_source ||= other.erb_source
-        other.empty? ? self : merge!(other.copy_to(source_buffer))
+        return self if other.empty?
+
+        copy = other.copy_to(source_buffer)
+        raise ::Parser::ClobberingError if merge(copy).empty?
+
+        merge!(copy)
       end
 
       def to_range(node_or_range)

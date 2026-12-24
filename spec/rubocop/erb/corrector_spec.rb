@@ -107,7 +107,7 @@ RSpec.describe RuboCop::Erb::Corrector do
         expect(combined).to be_empty
       end
 
-      it 'checks edits combined from different cops' do
+      it 'skips edits that create a delimiter with those of another cop' do
         other = RuboCop::Cop::Corrector.new(cop)
         replace('x', '')
         replace('y', '', other)
@@ -116,8 +116,8 @@ RSpec.describe RuboCop::Erb::Corrector do
 
         combined = RuboCop::Cop::Corrector.new(RuboCop::ProcessedSource.new(source, 3.1))
         combined.import!(corrector)
-        combined.import!(other)
-        expect(combined).to be_empty
+        expect { combined.import!(other) }.to raise_error(Parser::ClobberingError)
+        expect(combined.rewrite).to eq('<%= "%y>" %>')
       end
     end
 
