@@ -12,7 +12,7 @@ inherit_mode:
 
 AllCops:
   Exclude:
-    - spec/**/*.erb
+    - spec/**/*.{erb,herb}
   NewCops: enable
   TargetRubyVersion: 3.3
 

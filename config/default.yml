@@ -5,316 +5,316 @@ inherit_mode:
 
 AllCops:
   Include:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/ArgumentAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/ArrayAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/BlockAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/CaseIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/ClosingParenthesisIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/CommentIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Indentation follows the containing ERB tag, not the file as a whole.
 Layout/InitialIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/ElseAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Blank lines in the HTML between ERB tags are kept in the extracted Ruby,
 # so this cop reports blank lines that belong to the HTML.
 Layout/EmptyLines:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/EmptyLinesAroundBlockBody:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/EmptyLineAfterGuardClause:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/EndAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/ExtraSpacing:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstArgumentIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstArrayElementIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstArrayElementLineBreak:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstHashElementIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstHashElementLineBreak:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstMethodArgumentLineBreak:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/FirstParameterIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/HashAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/IndentationConsistency:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/IndentationWidth:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Non-Ruby content gives false positives for this cop.
 Layout/LeadingEmptyLines:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/LineEndStringConcatenationIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/LineLength:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineArrayBraceLayout:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineAssignmentLayout:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # The HTML between ERB tags is dropped, so a block whose body is written on
 # the same line as its opening tag looks like a block body on the `do` line,
 # and autocorrect inserts a line break into the ERB tag.
 Layout/MultilineBlockLayout:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineHashBraceLayout:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineMethodCallBraceLayout:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineMethodCallIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineMethodDefinitionBraceLayout:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/MultilineOperationIndentation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/ParameterAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/RescueEnsureAlignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/SpaceBeforeSemicolon:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Non-Ruby content gives false positives for this cop.
 Layout/TrailingEmptyLines:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Layout/TrailingWhitespace:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/DuplicateBranch:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/EmptyBlock:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/EmptyConditionalBody:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/EmptyEnsure:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Non-Ruby content gives false positives for this cop.
 Lint/EmptyFile:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/EmptyInPattern:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/EmptyWhen:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/SuppressedException:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Lint/Void:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Blocks tend to be long in template languages.
 Metrics/BlockLength:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Naming/FileName:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # The HTML between ERB tags is dropped, so an `if` around an output tag
 # looks like `if a.present?; a; end`.
 Rails/Presence:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/BlockDelimiters:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/CombinableLoops:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/EmptyElse:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # ERB doesn't support magic comments.
 Style/FrozenStringLiteralComment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/IdenticalConditionalBranches:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/IfInsideElse:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/IfUnlessModifier:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/IfWithSemicolon:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Following this cop makes templates harder to read.
 Style/MultilineTernaryOperator:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Following this cop makes templates harder to read.
 Style/NestedTernaryOperator:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/Next:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/OneLineConditional:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/RedundantAssignment:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/RedundantCondition:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/RedundantReturn:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 # Following this cop makes templates harder to read.
 Style/RescueModifier:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/SafeNavigation:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/Semicolon:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/SingleLineDoEndBlock:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/SoleNestedConditional:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/SymbolProc:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/WhileUntilDo:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'
 
 Style/WhileUntilModifier:
   Exclude:
-    - '**/*.erb'
+    - '**/*.{erb,herb}'

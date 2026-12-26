@@ -48,6 +48,38 @@ RSpec.describe RuboCop::Erb::RubyExtractor do
       end
     end
 
+    context 'with a .herb file' do
+      let(:source) do
+        '<%= foo %>'
+      end
+
+      let(:file_path) do
+        'dummy.html.herb'
+      end
+
+      it 'extracts Ruby code in the same way as a .erb file' do
+        expect(transformed_source).to eql '    foo  ;'
+      end
+    end
+
+    context 'with a .herb.yml file' do
+      subject do
+        described_class.call(processed_source)
+      end
+
+      let(:source) do
+        '<%= foo %>'
+      end
+
+      let(:file_path) do
+        'dummy.herb.yml'
+      end
+
+      it 'leaves the file to RuboCop' do
+        expect(subject).to be_nil
+      end
+    end
+
     context 'with multiple inline tags' do
       let(:source) do
         '<% if true %><%= b %><% end %>'

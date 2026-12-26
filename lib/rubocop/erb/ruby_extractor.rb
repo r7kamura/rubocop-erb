@@ -74,7 +74,7 @@ module RuboCop
 
       # @return [Boolean]
       def supported_file_path_pattern?
-        file_path&.end_with?('.erb')
+        file_path&.end_with?('.erb', '.herb')
       end
 
       # @return [String]
