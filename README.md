@@ -25,7 +25,7 @@ plugins:
   - rubocop-erb
 ```
 
-RuboCop now inspects Ruby code embedded in ERB templates, including files with the `.herb` extension such as `app/views/posts/index.html.herb`. Here is a Rails view in `app/views/posts/index.html.erb`.
+RuboCop now inspects Ruby code embedded in ERB templates. Here is a Rails view in `app/views/posts/index.html.erb`.
 
 ```erb
 <% @posts.each do |post| %>
