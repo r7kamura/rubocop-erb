@@ -117,18 +117,12 @@ module RuboCop
         Parser::Source::Range.new(buffer, begin_pos, end_pos)
       end
 
-      # Herb closes each tag with a semicolon in the extracted Ruby, placed on the
-      # last character of the closing delimiter. A Ruby comment that runs to the end
-      # of the line therefore swallows that semicolon, and anything after the tag on
-      # the same line, which makes a directive in the comment look malformed.
-      # End such a comment where its tag ends.
       def trim_comment(comment)
         range = comment.source_range
         _, closing = erb_tag_at(range.begin_pos)
-        return comment unless closing && range.line == closing.line && range.end_pos > closing.begin_pos
+        return comment unless closing && range.begin_pos < closing.begin_pos && range.end_pos > closing.begin_pos
 
-        trimmed_range = Parser::Source::Range.new(buffer, range.begin_pos, closing.begin_pos)
-        Parser::Source::Comment.new(trimmed_range)
+        Parser::Source::Comment.new(range.with(end_pos: closing.begin_pos))
       end
 
       class ERBCommentRange < Parser::Source::Range
