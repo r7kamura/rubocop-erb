@@ -274,7 +274,15 @@ Style/OneLineConditional:
   Exclude:
     - '**/*.{erb,herb}'
 
+Style/RedundantAssignment:
+  Exclude:
+    - '**/*.{erb,herb}'
+
 Style/RedundantCondition:
+  Exclude:
+    - '**/*.{erb,herb}'
+
+Style/RedundantReturn:
   Exclude:
     - '**/*.{erb,herb}'
 
