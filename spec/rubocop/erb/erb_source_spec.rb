@@ -171,4 +171,125 @@ RSpec.describe RuboCop::Erb::ERBSource do
       end
     end
   end
+
+  describe 'directives in Ruby comments inside tags' do
+    subject(:offenses) do
+      cops = [
+        RuboCop::Cop::Lint::CopDirectiveSyntax,
+        RuboCop::Cop::Style::StringLiterals
+      ].map { |cop_class| cop_class.new(config) }
+      RuboCop::Cop::Commissioner.new(cops, [], raise_error: true).investigate(erb_source).offenses
+    end
+
+    before do
+      erb_source.config = config
+      erb_source.registry = RuboCop::Cop::Registry.global
+    end
+
+    let(:config) do
+      RuboCop::ConfigLoader.default_configuration
+    end
+
+    let(:directive_syntax_offenses) do
+      offenses.select { |offense| offense.cop_name == 'Lint/CopDirectiveSyntax' }
+    end
+
+    let(:string_literals_offenses) do
+      offenses.select { |offense| offense.cop_name == 'Style/StringLiterals' && !offense.disabled? }
+    end
+
+    context 'with a directive at the end of a tag' do
+      let(:source) do
+        <<~ERB
+          <%= "hello" # rubocop:disable Style/StringLiterals %>
+        ERB
+      end
+
+      it 'does not report a malformed directive' do
+        expect(directive_syntax_offenses).to be_empty
+      end
+
+      it 'disables the cop on the line' do
+        expect(string_literals_offenses).to be_empty
+      end
+
+      it 'ends the comment range at the closing delimiter' do
+        comment = erb_source.comments.find { |comment| comment.text.include?('rubocop:') }
+        expect([comment.source_range.begin_pos, comment.source_range.end_pos])
+          .to eq([source.index('# rubocop'), source.index('%>')])
+      end
+    end
+
+    context 'with a semicolon written at the end of the directive' do
+      let(:source) do
+        <<~ERB
+          <%= "hello" # rubocop:disable Style/StringLiterals; %>
+        ERB
+      end
+
+      it 'reports the malformed directive at the comment' do
+        expect(directive_syntax_offenses.map { |offense| offense.location.begin_pos })
+          .to eq([source.index('# rubocop')])
+      end
+    end
+
+    context 'with a directive missing the cop name' do
+      let(:source) do
+        <<~ERB
+          <%= "hello" # rubocop:disable %>
+        ERB
+      end
+
+      it 'reports the malformed directive at the comment' do
+        expect(directive_syntax_offenses.map { |offense| [offense.location.line, offense.location.column] })
+          .to eq([[1, source.index('# rubocop')]])
+        expect(directive_syntax_offenses.first.message).to include('The cop name is missing.')
+      end
+    end
+
+    context 'with another tag after the directive on the same line' do
+      let(:source) do
+        <<~ERB
+          <%= "hello" # rubocop:disable Style/StringLiterals %><%= "world" %>
+        ERB
+      end
+
+      it 'does not report a malformed directive' do
+        expect(directive_syntax_offenses).to be_empty
+      end
+
+      it 'disables the cop for both tags on the line' do
+        expect(string_literals_offenses).to be_empty
+      end
+    end
+
+    context 'with multi-byte characters before and after the directive' do
+      let(:source) do
+        <<~ERB
+          <p>日本語</p><%= "こんにちは" # rubocop:disable Style/StringLiterals %><%= "世界" %>
+        ERB
+      end
+
+      it 'does not report a malformed directive' do
+        expect(directive_syntax_offenses).to be_empty
+      end
+
+      it 'disables the cop on the line' do
+        expect(string_literals_offenses).to be_empty
+      end
+    end
+
+    context 'with a multi-byte character and a semicolon written at the end of the directive' do
+      let(:source) do
+        <<~ERB
+          <p>日本語</p><%= "こんにちは" # rubocop:disable Style/StringLiterals; %>
+        ERB
+      end
+
+      it 'reports the malformed directive at the character position of the comment' do
+        expect(directive_syntax_offenses.map { |offense| [offense.location.begin_pos, offense.location.column] })
+          .to eq([[source.index('# rubocop'), source.index('# rubocop')]])
+      end
+    end
+  end
 end
