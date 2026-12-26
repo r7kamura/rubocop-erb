@@ -50,8 +50,90 @@ module RuboCop
 
       private
 
+      # `<%#` (or `<%#-`) on its own line, with the directive on the next line.
+      def bare_directive?(lines)
+        lines.first.last.match?(/\A#-?[ \t]*\z/) &&
+          lines[1]&.last&.match?(/\A[ \t]*rubocop:/)
+      end
+
+      # @return [Array(Array(Integer, String))] each line of the comment, as its
+      #   offset from the opening `#` and its text without the trailing newline
+      def comment_lines(
+        begin_pos,
+        end_pos
+      )
+        lines = []
+        offset = 0
+        template_source[begin_pos...end_pos].each_line do |line|
+          lines << [offset, line.chomp]
+          offset += line.length
+        end
+        lines
+      end
+
       def delimiters(text)
         Herb.lex(text).value.select { |token| %w[TOKEN_ERB_START TOKEN_ERB_END].include?(token.type) }
+      end
+
+      def directive_comment(
+        lines,
+        index,
+        comment_begin_pos
+      )
+        return unless directive_start?(lines, index)
+
+        offset, line = lines[index]
+        offset += line.index('#') if index.positive?
+        end_offset, end_line = lines[directive_end_index(lines, index)]
+        range = ERBCommentRange.new(buffer,
+                                    comment_begin_pos + offset,
+                                    comment_begin_pos + end_offset + end_line.length,
+                                    template_source)
+        Parser::Source::Comment.new(range)
+      end
+
+      # A directive is recognized only where it starts a line of the comment:
+      # right after `<%#`, with an optional `-` trim marker, or after a `#`
+      # at the start of a line inside a multi-line comment. A mention inside
+      # explanatory text, such as `<%# Example: # rubocop:disable ... %>`,
+      # is not a directive.
+      def directive_comments(
+        opening,
+        closing
+      )
+        comment_begin_pos = opening.end_pos - 1
+        lines = comment_lines(comment_begin_pos, closing.begin_pos)
+        lines.each_index.filter_map do |index|
+          directive_comment(lines, index, comment_begin_pos)
+        end
+      end
+
+      # A cop list wrapped over several lines continues while a line ends
+      # with a comma. Anything after that is explanatory text, not part of
+      # the directive.
+      def directive_end_index(
+        lines,
+        index
+      )
+        index += 1 if index.zero? && bare_directive?(lines)
+        while lines[index].last.rstrip.end_with?(',') &&
+              lines[index + 1] &&
+              !directive_start?(lines, index + 1)
+          index += 1
+        end
+        index
+      end
+
+      def directive_start?(
+        lines,
+        index
+      )
+        line = lines[index].last
+        if index.zero?
+          line.match?(/\A#-?[ \t]*rubocop:/) || bare_directive?(lines)
+        else
+          line.match?(/\A[ \t]*#[ \t]*rubocop:/)
+        end
       end
 
       def erb_comment?(opening)
@@ -61,11 +143,8 @@ module RuboCop
       def erb_comment_directives
         return [] unless template_source.include?('rubocop:')
 
-        erb_tag_pairs.filter_map do |opening, closing|
-          next unless erb_comment?(opening)
-
-          range = ERBCommentRange.new(buffer, opening.end_pos - 1, closing.begin_pos, template_source)
-          Parser::Source::Comment.new(range) if range.source.match?(/\A#\s*rubocop:/)
+        erb_tag_pairs.flat_map do |opening, closing|
+          erb_comment?(opening) ? directive_comments(opening, closing) : []
         end
       end
 
@@ -125,13 +204,29 @@ module RuboCop
           end_pos,
           template_source
         )
+          # Blank the `-` of a trim marker (`<%#- rubocop:disable ... -%>`)
+          # so RuboCop sees an ordinary directive comment. Replacing it with
+          # a space keeps every following position unchanged.
           @source = template_source[begin_pos...end_pos]
+                    .sub(/\A#-(?=[ \t]*(?:rubocop:|\n))/) { '# ' }
           super(buffer, begin_pos, end_pos)
         end
       end
       private_constant :ERBCommentRange
 
       class DirectiveSource < SimpleDelegator
+        def [](...)
+          lines.[](...)
+        end
+
+        # CommentConfig looks at the lines between a `disable-next`
+        # directive and the next statement, and treats a blank line as
+        # detaching it. In the extracted Ruby every line of a multi-line
+        # ERB comment is blank, so show it the template lines instead.
+        def lines
+          @lines ||= template_source.lines.map(&:chomp)
+        end
+
         def raw_source
           template_source
         end

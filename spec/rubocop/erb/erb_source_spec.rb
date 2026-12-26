@@ -50,6 +50,21 @@ RSpec.describe RuboCop::Erb::ERBSource do
         expect(rewritten).to eq(source)
       end
     end
+
+    context 'with a trim ERB comment in which only one of the disabled cops is unnecessary' do
+      let(:source) do
+        <<~ERB
+          <%#- rubocop:disable Style/StringLiterals, Layout/SpaceAroundOperators -%>
+          <%= "a" %>
+        ERB
+      end
+
+      it 'reports the unnecessary cop at its position without changing the comment' do
+        expect(report.offenses.map { |offense| offense.location.begin_pos })
+          .to eq([source.index('Layout/SpaceAroundOperators')])
+        expect(rewritten).to eq(source)
+      end
+    end
   end
 
   describe '#range_within_ruby_content?' do
@@ -154,6 +169,87 @@ RSpec.describe RuboCop::Erb::ERBSource do
 
       it 'disables the cop in the whole block' do
         expect(disabled_lines).to eq([2, 3, 4])
+      end
+    end
+
+    context 'with directives in trim ERB comments' do
+      let(:source) do
+        <<~ERB
+          <%#- rubocop:disable Style/StringLiterals -%>
+          <%= "a" %>
+          <%#- rubocop:enable Style/StringLiterals -%>
+          <%= "b" %>
+        ERB
+      end
+
+      it 'disables the cop between them' do
+        expect(disabled_lines).to eq([1, 2, 3])
+      end
+    end
+
+    context 'with `disable-next` in a trim ERB comment' do
+      let(:source) do
+        <<~ERB
+          <%#- rubocop:disable-next Style/StringLiterals -%>
+          <%= "a" %>
+          <%= "b" %>
+        ERB
+      end
+
+      it 'disables the cop on the next line only' do
+        expect(disabled_lines).to eq([2])
+      end
+    end
+
+    context 'with directives on lines inside multi-line ERB comments' do
+      let(:source) do
+        <<~ERB
+          <%#
+            # rubocop:disable Style/StringLiterals
+          %>
+          <%= "a" %>
+          <%#
+            # rubocop:enable Style/StringLiterals
+          %>
+          <%= "b" %>
+        ERB
+      end
+
+      it 'disables the cop between them' do
+        expect(disabled_lines).to eq([2, 3, 4, 5, 6])
+      end
+    end
+
+    context 'with `disable-next` on a line inside a multi-line ERB comment' do
+      let(:source) do
+        <<~ERB
+          <%#
+            # rubocop:disable-next Style/StringLiterals
+          %>
+          <%= "a" %>
+          <%= "b" %>
+        ERB
+      end
+
+      it 'disables the cop on the next statement only' do
+        expect(disabled_lines).to eq([4])
+      end
+    end
+
+    context 'with explanatory text that mentions a directive' do
+      let(:source) do
+        <<~ERB
+          <%# Example: # rubocop:disable Style/StringLiterals %>
+          <%#
+            Example: # rubocop:disable Style/StringLiterals
+            rubocop:disable Style/StringLiterals
+          %>
+          <%= "a" %>
+        ERB
+      end
+
+      it 'does not disable the cop' do
+        expect(disabled_lines).to eq([])
       end
     end
 
