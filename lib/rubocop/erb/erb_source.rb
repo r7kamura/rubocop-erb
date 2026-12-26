@@ -16,7 +16,8 @@ module RuboCop
 
         super(...)
 
-        @comments = (comments + erb_comment_directives).sort_by { |comment| comment.source_range.begin_pos }
+        @comments = (comments.map { |comment| trim_comment(comment) } + erb_comment_directives)
+                    .sort_by { |comment| comment.source_range.begin_pos }
       end
 
       def comment_config
@@ -114,6 +115,14 @@ module RuboCop
           template_source.byteslice(0, byte_offset).length
         end
         Parser::Source::Range.new(buffer, begin_pos, end_pos)
+      end
+
+      def trim_comment(comment)
+        range = comment.source_range
+        _, closing = erb_tag_at(range.begin_pos)
+        return comment unless closing && range.begin_pos < closing.begin_pos && range.end_pos > closing.begin_pos
+
+        Parser::Source::Comment.new(range.with(end_pos: closing.begin_pos))
       end
 
       class ERBCommentRange < Parser::Source::Range
