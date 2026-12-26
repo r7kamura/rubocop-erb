@@ -274,7 +274,15 @@ Style/OneLineConditional:
   Exclude:
     - '**/*.erb'
 
+Style/RedundantAssignment:
+  Exclude:
+    - '**/*.erb'
+
 Style/RedundantCondition:
+  Exclude:
+    - '**/*.erb'
+
+Style/RedundantReturn:
   Exclude:
     - '**/*.erb'
 
