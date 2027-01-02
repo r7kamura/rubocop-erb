@@ -16,7 +16,9 @@ RSpec.describe RuboCop::Erb::OffenseFilter do
   end
 
   let(:processed_source) do
-    RuboCop::Erb::RubyExtractor.call(source).first[:processed_source]
+    RuboCop::Erb::RubyExtractor.call(source).first[:processed_source].tap do |extracted|
+      extracted.config = RuboCop::ConfigLoader.default_configuration
+    end
   end
 
   let(:rewritten) do
@@ -90,6 +92,194 @@ RSpec.describe RuboCop::Erb::OffenseFilter do
 
     it 'still corrects both offenses' do
       expect(rewritten).to eq('foo + 1; bar')
+    end
+  end
+
+  context 'with trailing whitespace in HTML and Ruby' do
+    let(:cops) do
+      [RuboCop::Cop::Layout::TrailingWhitespace.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)]
+    end
+
+    let(:template) do
+      "<div>hello</div>   \n<%= render partial: 'menu', locals: { \n  portal: portal\n} %>\n"
+    end
+
+    it 'corrects only the Ruby trailing whitespace' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/TrailingWhitespace'])
+      expect(rewritten).to eq("<div>hello</div>   \n<%= render partial: 'menu', locals: {\n  portal: portal\n} %>\n")
+    end
+  end
+
+  context 'with trailing whitespace in a HERB tag' do
+    let(:cops) do
+      [RuboCop::Cop::Layout::TrailingWhitespace.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)]
+    end
+
+    let(:file_path) do
+      'dummy.herb'
+    end
+
+    let(:template) do
+      "<div>猫</div>   \n<%= render partial: 'menu', locals: { \n  portal: portal\n} %>\n"
+    end
+
+    it 'corrects only the Ruby trailing whitespace' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/TrailingWhitespace'])
+      expect(rewritten).to eq("<div>猫</div>   \n<%= render partial: 'menu', locals: {\n  portal: portal\n} %>\n")
+    end
+  end
+
+  context 'with extra blank lines in HTML and Ruby' do
+    let(:cops) do
+      [RuboCop::Cop::Layout::EmptyLines.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)]
+    end
+
+    let(:template) do
+      "<div>a</div>\n\n\n<div>b</div>\n<%\n  foo = 1\n\n\n  bar = 2\n%>\n"
+    end
+
+    it 'corrects only the Ruby blank lines' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/EmptyLines'])
+      expect(rewritten).to eq("<div>a</div>\n\n\n<div>b</div>\n<%\n  foo = 1\n\n  bar = 2\n%>\n")
+    end
+  end
+
+  context 'with blank lines around a Ruby block body' do
+    let(:cops) do
+      [
+        RuboCop::Cop::Layout::EmptyLinesAroundBlockBody.new(
+          RuboCop::ConfigLoader.default_configuration,
+          autocorrect: true
+        )
+      ]
+    end
+
+    let(:template) do
+      <<~ERB
+        <% items.each do |item| %>
+
+          <p><%= item %></p>
+        <% end %>
+        <%
+          items.each do |item|
+
+            puts item
+          end
+        %>
+      ERB
+    end
+
+    it 'corrects only the Ruby block body' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/EmptyLinesAroundBlockBody'])
+      expect(rewritten).to eq(<<~ERB)
+        <% items.each do |item| %>
+
+          <p><%= item %></p>
+        <% end %>
+        <%
+          items.each do |item|
+            puts item
+          end
+        %>
+      ERB
+    end
+  end
+
+  context 'with an empty template' do
+    let(:cops) do
+      [RuboCop::Cop::Lint::EmptyFile.new(RuboCop::ConfigLoader.default_configuration)]
+    end
+
+    let(:template) do
+      ''
+    end
+
+    it 'reports the empty file' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Lint/EmptyFile'])
+    end
+  end
+
+  context 'with an HTML-only template' do
+    let(:cops) do
+      [RuboCop::Cop::Lint::EmptyFile.new(RuboCop::ConfigLoader.default_configuration)]
+    end
+
+    let(:template) do
+      "<div>hello</div>\n"
+    end
+
+    it 'does not treat HTML as an empty file' do
+      expect(report.offenses).to be_empty
+    end
+  end
+
+  context 'with array alignment in HTML and Ruby' do
+    let(:cops) do
+      [RuboCop::Cop::Layout::ArrayAlignment.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)]
+    end
+
+    let(:template) do
+      "<div>[1,\n  2]</div>\n<% x = [1,\n  2]\n%>\n"
+    end
+
+    it 'corrects only the Ruby array alignment' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/ArrayAlignment'])
+      expect(rewritten).to eq("<div>[1,\n  2]</div>\n<% x = [1,\n        2]\n%>\n")
+    end
+  end
+
+  context 'with closing parenthesis indentation in HTML and Ruby' do
+    let(:cops) do
+      [
+        RuboCop::Cop::Layout::ClosingParenthesisIndentation.new(
+          RuboCop::ConfigLoader.default_configuration,
+          autocorrect: true
+        )
+      ]
+    end
+
+    let(:template) do
+      "<div>(foo\n  )</div>\n<% foo(\n  1\n  ) %>\n"
+    end
+
+    it 'corrects only the Ruby closing parenthesis' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/ClosingParenthesisIndentation'])
+      expect(rewritten).to eq("<div>(foo\n  )</div>\n<% foo(\n  1\n) %>\n")
+    end
+  end
+
+  context 'with comment indentation in HTML and Ruby' do
+    let(:cops) do
+      [RuboCop::Cop::Layout::CommentIndentation.new(RuboCop::ConfigLoader.default_configuration, autocorrect: true)]
+    end
+
+    let(:template) do
+      "<div>\n  # not ruby\n</div>\n<%\n    # indented comment\n  foo = 1\n%>\n"
+    end
+
+    it 'corrects only the Ruby comment indentation' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/CommentIndentation'])
+      expect(rewritten).to eq("<div>\n  # not ruby\n</div>\n<%\n  # indented comment\n  foo = 1\n%>\n")
+    end
+  end
+
+  context 'with multiline hash braces in HTML and Ruby' do
+    let(:cops) do
+      [
+        RuboCop::Cop::Layout::MultilineHashBraceLayout.new(
+          RuboCop::ConfigLoader.default_configuration,
+          autocorrect: true
+        )
+      ]
+    end
+
+    let(:template) do
+      "<div>{ a: 1,\n  b: 2\n  }</div>\n<% x = { a: 1,\n  b: 2\n  }\n%>\n"
+    end
+
+    it 'corrects only the Ruby hash braces' do
+      expect(report.offenses.map(&:cop_name)).to eq(['Layout/MultilineHashBraceLayout'])
+      expect(rewritten).to eq("<div>{ a: 1,\n  b: 2\n  }</div>\n<% x = { a: 1,\n  b: 2}\n%>\n")
     end
   end
 end
