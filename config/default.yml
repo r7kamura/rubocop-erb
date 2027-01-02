@@ -11,23 +11,11 @@ Layout/ArgumentAlignment:
   Exclude:
     - '**/*.{erb,herb}'
 
-Layout/ArrayAlignment:
-  Exclude:
-    - '**/*.{erb,herb}'
-
 Layout/BlockAlignment:
   Exclude:
     - '**/*.{erb,herb}'
 
 Layout/CaseIndentation:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-Layout/ClosingParenthesisIndentation:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-Layout/CommentIndentation:
   Exclude:
     - '**/*.{erb,herb}'
 
@@ -40,25 +28,11 @@ Layout/ElseAlignment:
   Exclude:
     - '**/*.{erb,herb}'
 
-# Blank lines in the HTML between ERB tags are kept in the extracted Ruby,
-# so this cop reports blank lines that belong to the HTML.
-Layout/EmptyLines:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-Layout/EmptyLinesAroundBlockBody:
-  Exclude:
-    - '**/*.{erb,herb}'
-
 Layout/EmptyLineAfterGuardClause:
   Exclude:
     - '**/*.{erb,herb}'
 
 Layout/EndAlignment:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-Layout/ExtraSpacing:
   Exclude:
     - '**/*.{erb,herb}'
 
@@ -130,10 +104,6 @@ Layout/MultilineBlockLayout:
   Exclude:
     - '**/*.{erb,herb}'
 
-Layout/MultilineHashBraceLayout:
-  Exclude:
-    - '**/*.{erb,herb}'
-
 Layout/MultilineMethodCallBraceLayout:
   Exclude:
     - '**/*.{erb,herb}'
@@ -158,16 +128,8 @@ Layout/RescueEnsureAlignment:
   Exclude:
     - '**/*.{erb,herb}'
 
-Layout/SpaceBeforeSemicolon:
-  Exclude:
-    - '**/*.{erb,herb}'
-
 # Non-Ruby content gives false positives for this cop.
 Layout/TrailingEmptyLines:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-Layout/TrailingWhitespace:
   Exclude:
     - '**/*.{erb,herb}'
 
@@ -184,11 +146,6 @@ Lint/EmptyConditionalBody:
     - '**/*.{erb,herb}'
 
 Lint/EmptyEnsure:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-# Non-Ruby content gives false positives for this cop.
-Lint/EmptyFile:
   Exclude:
     - '**/*.{erb,herb}'
 

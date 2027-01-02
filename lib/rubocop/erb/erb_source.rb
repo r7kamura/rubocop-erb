@@ -16,7 +16,8 @@ module RuboCop
 
         super(...)
 
-        @comments = (comments.map { |comment| trim_comment(comment) } + erb_comment_directives)
+        @erb_comment_directives = erb_comment_directives
+        @comments = (comments.map { |comment| trim_comment(comment) } + @erb_comment_directives)
                     .sort_by { |comment| comment.source_range.begin_pos }
       end
 
@@ -47,6 +48,15 @@ module RuboCop
       )
         _, closing = erb_tag_at(begin_pos)
         !closing.nil? && end_pos <= closing.begin_pos
+      end
+
+      def reportable_range?(range)
+        return true unless valid_syntax?
+        return true if overlaps_ruby?(range)
+
+        @erb_comment_directives.any? do |comment|
+          comment.source_range == range || comment.source_range.contains?(range)
+        end
       end
 
       private
@@ -90,6 +100,16 @@ module RuboCop
         @erb_tags ||= erb_tag_pairs.reject { |opening, _| erb_comment?(opening) }
       end
 
+      def overlaps_ruby?(range)
+        if range.empty?
+          ruby = ruby_ranges.bsearch { |candidate| candidate.end_pos >= range.begin_pos }
+          ruby && ruby.begin_pos <= range.begin_pos
+        else
+          ruby = ruby_ranges.bsearch { |candidate| candidate.end_pos > range.begin_pos }
+          ruby && ruby.begin_pos < range.end_pos
+        end
+      end
+
       def preserves_tag?(
         opening,
         closing,
@@ -107,6 +127,18 @@ module RuboCop
           tokens.first.value == template_source[start...opening.end_pos] &&
           tokens.last.type == 'TOKEN_ERB_END' && tokens.last.range.to == tag.bytesize &&
           tokens.last.value == template_source[closing.begin_pos...closing.end_pos]
+      end
+
+      def ruby_ranges
+        @ruby_ranges ||= erb_tags.filter_map do |opening, closing|
+          next if template_source[opening.begin_pos, 3] == '<%%'
+
+          content = template_source[opening.end_pos...closing.begin_pos]
+          first = content.index(/\S/)
+          next unless first
+
+          Parser::Source::Range.new(buffer, opening.end_pos + first, opening.end_pos + content.rindex(/\S/) + 1)
+        end
       end
 
       # Herb ranges are byte offsets, while the parser buffer uses character offsets.
