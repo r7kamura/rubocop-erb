@@ -241,4 +241,36 @@ RSpec.describe RuboCop::Erb::ERBSource do
       end
     end
   end
+
+  describe '#reportable_range?' do
+    let(:source) do
+      "猫<%% escaped %%><%   %><%# foo %><% if ok\n  run\nend %>text<%= value %>"
+    end
+
+    def range(
+      text,
+      length = text.length
+    )
+      start = source.index(text)
+      Parser::Source::Range.new(erb_source.buffer, start, start + length)
+    end
+
+    it 'ignores blank tags, comments and padding' do
+      expect(erb_source.reportable_range?(range('   '))).to be(false)
+      expect(erb_source.reportable_range?(range('escaped'))).to be(false)
+      expect(erb_source.reportable_range?(range('foo'))).to be(false)
+      expect(erb_source.reportable_range?(range(' %>text<%= '))).to be(false)
+    end
+
+    it 'keeps internal indentation and ranges spanning Ruby in multiple tags' do
+      expect(erb_source.reportable_range?(range('  run', 2))).to be(true)
+      expect(erb_source.reportable_range?(range('end %>text<%= value'))).to be(true)
+    end
+
+    it 'keeps insertion points at either edge of Ruby and ignores points in HTML' do
+      expect(erb_source.reportable_range?(range('if', 0))).to be(true)
+      expect(erb_source.reportable_range?(range(' %>text', 0))).to be(true)
+      expect(erb_source.reportable_range?(range('text', 0))).to be(false)
+    end
+  end
 end
