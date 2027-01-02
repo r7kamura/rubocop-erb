@@ -49,6 +49,14 @@ module RuboCop
         !closing.nil? && end_pos <= closing.begin_pos
       end
 
+      def spacing_between_ruby_tokens?(range)
+        opening, closing = erb_tag_at(range.begin_pos)
+        return false unless closing && range.end_pos <= closing.begin_pos
+
+        template_source[opening.end_pos...range.begin_pos].match?(/\S/) &&
+          template_source[range.end_pos...closing.begin_pos].match?(/\S/)
+      end
+
       private
 
       def delimiters(text)

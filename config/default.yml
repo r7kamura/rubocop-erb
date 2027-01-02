@@ -58,10 +58,6 @@ Layout/EndAlignment:
   Exclude:
     - '**/*.{erb,herb}'
 
-Layout/ExtraSpacing:
-  Exclude:
-    - '**/*.{erb,herb}'
-
 Layout/FirstArgumentIndentation:
   Exclude:
     - '**/*.{erb,herb}'
@@ -155,10 +151,6 @@ Layout/ParameterAlignment:
     - '**/*.{erb,herb}'
 
 Layout/RescueEnsureAlignment:
-  Exclude:
-    - '**/*.{erb,herb}'
-
-Layout/SpaceBeforeSemicolon:
   Exclude:
     - '**/*.{erb,herb}'
 
